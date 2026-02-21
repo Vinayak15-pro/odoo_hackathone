@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   // "manager" or "dispatcher"
+  createdAt DateTime @default(now())
+}
+
+model Vehicle {
+  id              Int           @id @default(autoincrement())
+  name            String
+  model           String
+  licensePlate    String        @unique
+  type            String        // "Truck", "Van", "Bike"
+  maxCapacity     Float
+  odometer        Float         @default(0)
+  status          String        @default("Available")
+  acquisitionCost Float         @default(0)
+  createdAt       DateTime      @default(now())
+  trips           Trip[]
+  maintenance     Maintenance[]
+  fuelLogs        FuelLog[]
+}
+
+model Driver {
+  id              Int      @id @default(autoincrement())
+  name            String
+  licenseNumber   String   @unique
+  licenseExpiry   DateTime
+  licenseCategory String
+  status          String   @default("Off Duty")
+  safetyScore     Float    @default(100)
+  tripsCompleted  Int      @default(0)
+  tripsTotal      Int      @default(0)
+  createdAt       DateTime @default(now())
+  trips           Trip[]
+}
+
+model Trip {
+  id            Int           @id @default(autoincrement())
+  vehicleId     Int
+  driverId      Int
+  cargoWeight   Float
+  origin        String
+  destination   String
+  estimatedFuel Float         @default(0)
+  status        String        @default("Draft")
+  startOdometer Float         @default(0)
+  endOdometer   Float         @default(0)
+  revenue       Float         @default(0)
+  createdAt     DateTime      @default(now())
+  vehicle       Vehicle       @relation(fields: [vehicleId], references: [id])
+  driver        Driver        @relation(fields: [driverId], references: [id])
+  fuelLogs      FuelLog[]
+}
+
+model Maintenance {
+  id          Int      @id @default(autoincrement())
+  vehicleId   Int
+  serviceType String
+  cost        Float
+  date        DateTime
+  notes       String?
+  createdAt   DateTime @default(now())
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
+}
+
+model FuelLog {
+  id        Int      @id @default(autoincrement())
+  vehicleId Int
+  tripId    Int?
+  liters    Float
+  cost      Float
+  date      DateTime
+  createdAt DateTime @default(now())
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
+  trip      Trip?    @relation(fields: [tripId], references: [id])
+}

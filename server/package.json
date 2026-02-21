@@ -1,0 +1,30 @@
+{
+  "name": "fleetflow-server",
+  "version": "1.0.0",
+  "description": "FleetFlow Backend API",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node index.js",
+    "start": "node index.js",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --detectOpenHandles --forceExit"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.18.0"
+  },
+  "devDependencies": {
+    "@prisma/internals": "^7.4.1",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3"
+  },
+  "prisma": {
+    "schema": "./prisma/schema.prisma",
+    "config": "./prisma/prisma.config.ts",
+    "seed": "node prisma/seed.js"
+  }
+}
